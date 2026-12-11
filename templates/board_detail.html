@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ board.name }} — InspireBoard{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <a class="muted-link" href="{{ url_for('boards') }}">← All boards</a>
+    <h1>{{ board.name }}</h1>
+    <span class="muted">{{ pins|length }} pin{{ '' if pins|length == 1 else 's' }}</span>
+  </div>
+  <form method="post" action="{{ url_for('board_delete', board_id=board.id) }}" data-confirm="Delete this board? Pins themselves will not be deleted.">
+    <button class="btn small danger" type="submit">Delete board</button>
+  </form>
+</div>
+
+{% if pins %}
+  <div class="masonry">
+    {% for pin in pins %}
+      <div class="pin-card">
+        <a href="{{ url_for('pin_detail', pin_id=pin.id) }}">
+          <img src="{{ url_for('static', filename='uploads/' ~ pin.image) }}" alt="{{ pin.title }}" loading="lazy">
+        </a>
+        <div class="pin-body">
+          <strong>{{ pin.title }}</strong>
+          <span class="muted small">{{ pin.category }} · {{ pin.author }}</span>
+          <form method="post" action="{{ url_for('board_remove', board_id=board.id, pin_id=pin.id) }}">
+            <button class="link-btn" type="submit">Remove from board</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">This board is empty. Find ideas on the <a href="{{ url_for('index') }}">home page</a> and save them here.</p>
+{% endif %}
+{% endblock %}

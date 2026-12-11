@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Your cart — InspireBoard{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h1>Your cart</h1>
+  <a class="muted-link" href="{{ url_for('index') }}">Continue shopping</a>
+</div>
+
+{% if items %}
+  <div class="cart-layout">
+    <div class="cart-list">
+      {% for item in items %}
+        <div class="cart-item">
+          <img class="cart-thumb" src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt="{{ item.title }}">
+          <div class="cart-info">
+            <a class="cart-title" href="{{ url_for('product_detail', product_id=item.product_id) }}">{{ item.title }}</a>
+            <span class="muted small">by {{ item.seller_name }}</span>
+            <span class="price">₹{{ '%.2f'|format(item.price) }}</span>
+          </div>
+          <form class="qty-form" method="post" action="{{ url_for('cart_update', item_id=item.item_id) }}">
+            <label class="qty-label">Qty
+              <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.stock }}">
+            </label>
+            <button class="btn small ghost" type="submit">Update</button>
+          </form>
+          <div class="cart-line-total">₹{{ '%.2f'|format(item.price * item.quantity) }}</div>
+          <form method="post" action="{{ url_for('cart_remove', item_id=item.item_id) }}">
+            <button class="icon-btn" type="submit" title="Remove">×</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+
+    <aside class="summary">
+      <h3>Order summary</h3>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span>₹{{ '%.2f'|format(total) }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span>Free</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total</span>
+        <span>₹{{ '%.2f'|format(total) }}</span>
+      </div>
+      <form method="post" action="{{ url_for('checkout') }}">
+        <button class="btn full" type="submit">Place order</button>
+      </form>
+      <p class="muted small">Orders are placed immediately for this demo store.</p>
+    </aside>
+  </div>
+{% else %}
+  <p class="empty">Your cart is empty. <a href="{{ url_for('index') }}">Browse products</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Your profile — InspireBoard{% endblock %}
+{% block content %}
+
+<section class="profile-head">
+  <div class="profile-avatar">{{ user.name[0]|upper }}</div>
+  <div class="profile-meta">
+    <h1>{{ user.name }}</h1>
+    <p class="muted">{{ user.email }}</p>
+    <span class="role-pill {{ user.role }}">{{ user.role|capitalize }}</span>
+  </div>
+  <div class="profile-stats">
+    <div><strong>{{ pins|length }}</strong><span>Pins</span></div>
+    <div><strong>{{ boards|length }}</strong><span>Boards</span></div>
+    <div><strong>{{ order_count }}</strong><span>Orders</span></div>
+    {% if user.role == 'seller' %}
+      <div><strong>{{ products|length }}</strong><span>Products</span></div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="profile-actions">
+  <a class="btn small" href="{{ url_for('upload') }}">Upload idea</a>
+  <a class="btn small ghost" href="{{ url_for('boards') }}">My boards</a>
+  <a class="btn small ghost" href="{{ url_for('orders') }}">My orders</a>
+  {% if user.role == 'seller' %}
+    <a class="btn small ghost" href="{{ url_for('product_new') }}">Add product</a>
+  {% endif %}
+</div>
+
+<h2 class="sub-head">Your boards</h2>
+{% if boards %}
+  <div class="board-grid">
+    {% for board in boards %}
+      <a class="board-card" href="{{ url_for('board_detail', board_id=board.id) }}">
+        <div class="board-cover">
+          {% if board.cover %}
+            <img src="{{ url_for('static', filename='uploads/' ~ board.cover) }}" alt="{{ board.name }}">
+          {% else %}
+            <div class="board-placeholder">{{ board.name[0]|upper }}</div>
+          {% endif %}
+        </div>
+        <div class="board-info">
+          <strong>{{ board.name }}</strong>
+          <span class="muted small">{{ board.pin_count }} pin{{ '' if board.pin_count == 1 else 's' }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">No boards yet. Save an idea to start a board.</p>
+{% endif %}
+
+<h2 class="sub-head">Your pins</h2>
+{% if pins %}
+  <div class="masonry">
+    {% for pin in pins %}
+      <div class="pin-card">
+        <a href="{{ url_for('pin_detail', pin_id=pin.id) }}">
+          <img src="{{ url_for('static', filename='uploads/' ~ pin.image) }}" alt="{{ pin.title }}" loading="lazy">
+        </a>
+        <div class="pin-body">
+          <strong>{{ pin.title }}</strong>
+          <span class="muted small">{{ pin.category }}</span>
+          <form method="post" action="{{ url_for('pin_delete', pin_id=pin.id) }}" data-confirm="Delete this pin permanently?">
+            <button class="link-btn danger-text" type="submit">Delete</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">You have not uploaded any ideas yet. <a href="{{ url_for('upload') }}">Share your first idea</a></p>
+{% endif %}
+
+{% if user.role == 'seller' %}
+  <h2 class="sub-head">Your products</h2>
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        <div class="product-card">
+          <a href="{{ url_for('product_detail', product_id=product.id) }}">
+            <img src="{{ url_for('static', filename='uploads/' ~ product.image) }}" alt="{{ product.title }}" loading="lazy">
+          </a>
+          <div class="product-body">
+            <strong>{{ product.title }}</strong>
+            <span class="muted small">{{ product.category }} · {{ product.stock }} in stock</span>
+            <div class="product-meta">
+              <span class="price">₹{{ '%.2f'|format(product.price) }}</span>
+              <form method="post" action="{{ url_for('product_delete', product_id=product.id) }}" data-confirm="Delete this product permanently?">
+                <button class="link-btn danger-text" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">You have not listed any products yet. <a href="{{ url_for('product_new') }}">Add your first product</a></p>
+  {% endif %}
+{% endif %}
+
+{% endblock %}

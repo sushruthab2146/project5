@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Upload an idea — InspireBoard{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <h1>Upload an idea</h1>
+    <p class="muted">Share an image that inspires you. Add a title, description and category so others can find it.</p>
+
+    <form method="post" enctype="multipart/form-data">
+      <label>Title
+        <input type="text" name="title" maxlength="120" required>
+      </label>
+      <label>Description
+        <textarea name="description" rows="4" placeholder="Tell people what makes this idea special..."></textarea>
+      </label>
+      <label>Category
+        <input type="text" name="category" list="category-list" placeholder="e.g. Travel, Food, Art">
+        <datalist id="category-list">
+          <option value="Travel">
+          <option value="Food">
+          <option value="Art">
+          <option value="Fashion">
+          <option value="Home">
+          <option value="Nature">
+        </datalist>
+      </label>
+      <label>Image
+        <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp" required>
+        <span class="hint">PNG, JPG, JPEG, GIF or WEBP, up to 8 MB.</span>
+      </label>
+      <button class="btn full" type="submit">Upload idea</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

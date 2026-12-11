@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} — InspireBoard{% endblock %}
+{% block content %}
+<div class="detail-grid">
+  <div class="detail-image">
+    <img src="{{ url_for('static', filename='uploads/' ~ product.image) }}" alt="{{ product.title }}">
+  </div>
+
+  <aside class="detail-side">
+    <span class="chip static">{{ product.category }}</span>
+    <h1>{{ product.title }}</h1>
+    <p class="price big">₹{{ '%.2f'|format(product.price) }}</p>
+    {% if product.description %}
+      <p class="detail-desc">{{ product.description }}</p>
+    {% endif %}
+    <p class="muted small">Sold by <strong>{{ product.seller_name }}</strong></p>
+
+    {% if product.stock > 0 %}
+      <p class="stock in">In stock · {{ product.stock }} available</p>
+    {% else %}
+      <p class="stock out">Out of stock</p>
+    {% endif %}
+
+    {% if current_user %}
+      {% if product.stock > 0 %}
+        <form class="add-form" method="post" action="{{ url_for('cart_add', product_id=product.id) }}">
+          <label>Quantity
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+          </label>
+          <button class="btn full" type="submit">Add to cart</button>
+        </form>
+      {% else %}
+        <button class="btn full" type="button" disabled>Out of stock</button>
+      {% endif %}
+
+      {% if current_user.id == product.seller_id %}
+        <form method="post" action="{{ url_for('product_delete', product_id=product.id) }}" data-confirm="Delete this product permanently?">
+          <button class="btn danger full" type="submit">Delete product</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <a class="btn full" href="{{ url_for('login', next=request.path) }}">Log in to buy</a>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

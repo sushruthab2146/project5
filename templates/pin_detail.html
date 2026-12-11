@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ pin.title }} — InspireBoard{% endblock %}
+{% block content %}
+<div class="detail-grid">
+  <div class="detail-image">
+    <img src="{{ url_for('static', filename='uploads/' ~ pin.image) }}" alt="{{ pin.title }}">
+  </div>
+
+  <aside class="detail-side">
+    <span class="chip static">{{ pin.category }}</span>
+    <h1>{{ pin.title }}</h1>
+    {% if pin.description %}
+      <p class="detail-desc">{{ pin.description }}</p>
+    {% endif %}
+    <p class="muted small">Shared by <strong>{{ pin.author }}</strong></p>
+
+    {% if current_user %}
+      <div class="save-card">
+        <h3>Save this idea</h3>
+        <form method="post" action="{{ url_for('pin_save', pin_id=pin.id) }}">
+          {% if boards %}
+            <label>Choose a board
+              <select name="board_id">
+                <option value="">-- select a board --</option>
+                {% for board in boards %}
+                  <option value="{{ board.id }}" {% if board.id in saved_board_ids %}disabled{% endif %}>
+                    {{ board.name }}{% if board.id in saved_board_ids %} (saved){% endif %}
+                  </option>
+                {% endfor %}
+              </select>
+            </label>
+          {% endif %}
+          <label>Or create a new board
+            <input type="text" name="new_board" placeholder="e.g. Dream home">
+          </label>
+          <button class="btn full" type="submit">Save pin</button>
+        </form>
+      </div>
+
+      {% if pin.user_id == current_user.id %}
+        <form method="post" action="{{ url_for('pin_delete', pin_id=pin.id) }}" data-confirm="Delete this pin permanently?">
+          <button class="btn danger full" type="submit">Delete pin</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p class="muted">Log in to save this idea to one of your boards.</p>
+      <a class="btn full" href="{{ url_for('login', next=request.path) }}">Log in to save</a>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

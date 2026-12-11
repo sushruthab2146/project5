@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Your boards — InspireBoard{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h1>Your boards</h1>
+</div>
+
+<div class="create-row">
+  <form class="inline-form" method="post" action="{{ url_for('boards') }}">
+    <input type="text" name="name" placeholder="New board name" maxlength="80" required>
+    <button class="btn small" type="submit">Create board</button>
+  </form>
+</div>
+
+{% if boards %}
+  <div class="board-grid">
+    {% for board in boards %}
+      <a class="board-card" href="{{ url_for('board_detail', board_id=board.id) }}">
+        <div class="board-cover">
+          {% if board.cover %}
+            <img src="{{ url_for('static', filename='uploads/' ~ board.cover) }}" alt="{{ board.name }}">
+          {% else %}
+            <div class="board-placeholder">{{ board.name[0]|upper }}</div>
+          {% endif %}
+        </div>
+        <div class="board-info">
+          <strong>{{ board.name }}</strong>
+          <span class="muted small">{{ board.pin_count }} pin{{ '' if board.pin_count == 1 else 's' }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">You have no boards yet. Create one above, then save ideas to it.</p>
+{% endif %}
+{% endblock %}

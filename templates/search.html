@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Search — InspireBoard{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>{% if q %}Results for "{{ q }}"{% else %}Search{% endif %}</h1>
+    <span class="muted">{{ pins|length }} idea{{ '' if pins|length == 1 else 's' }} · {{ products|length }} product{{ '' if products|length == 1 else 's' }}</span>
+  </div>
+</div>
+
+<div class="filter-row">
+  <a class="chip {% if kind == 'all' %}active{% endif %}" href="{{ url_for('search', q=q, type='all') }}">All</a>
+  <a class="chip {% if kind == 'pins' %}active{% endif %}" href="{{ url_for('search', q=q, type='pins') }}">Ideas</a>
+  <a class="chip {% if kind == 'products' %}active{% endif %}" href="{{ url_for('search', q=q, type='products') }}">Products</a>
+</div>
+
+{% if pins %}
+  <h2 class="sub-head">Ideas</h2>
+  <div class="masonry">
+    {% for pin in pins %}
+      <a class="pin-card" href="{{ url_for('pin_detail', pin_id=pin.id) }}">
+        <img src="{{ url_for('static', filename='uploads/' ~ pin.image) }}" alt="{{ pin.title }}" loading="lazy">
+        <div class="pin-body">
+          <strong>{{ pin.title }}</strong>
+          <span class="muted small">{{ pin.category }} · {{ pin.author }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if products %}
+  <h2 class="sub-head">Products</h2>
+  <div class="product-grid">
+    {% for product in products %}
+      <a class="product-card" href="{{ url_for('product_detail', product_id=product.id) }}">
+        <img src="{{ url_for('static', filename='uploads/' ~ product.image) }}" alt="{{ product.title }}" loading="lazy">
+        <div class="product-body">
+          <strong>{{ product.title }}</strong>
+          <span class="muted small">{{ product.category }}</span>
+          <div class="product-meta">
+            <span class="price">₹{{ '%.2f'|format(product.price) }}</span>
+            <span class="muted small">by {{ product.seller_name }}</span>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if q and not pins and not products %}
+  <p class="empty">Nothing found for "{{ q }}". Try another keyword or category.</p>
+{% elif not q %}
+  <p class="empty">Type a name or category in the search bar above.</p>
+{% endif %}
+{% endblock %}

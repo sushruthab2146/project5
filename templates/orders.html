@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Your orders — InspireBoard{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h1>Your orders</h1>
+  <a class="muted-link" href="{{ url_for('index') }}">Continue shopping</a>
+</div>
+
+{% if orders %}
+  {% for entry in orders %}
+    <div class="order-card">
+      <div class="order-head">
+        <div>
+          <strong>Order #{{ entry.order.id }}</strong>
+          <span class="muted small">{{ entry.order.created_at }}</span>
+        </div>
+        <div>
+          <span class="status-pill">{{ entry.order.status }}</span>
+          <span class="price">₹{{ '%.2f'|format(entry.order.total) }}</span>
+        </div>
+      </div>
+      <div class="order-items">
+        {% for item in entry.lines %}
+          <div class="order-item">
+            <span>{{ item.title }} <span class="muted small">× {{ item.quantity }}</span></span>
+            <span>₹{{ '%.2f'|format(item.price * item.quantity) }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="empty">No orders yet. <a href="{{ url_for('index') }}">Find something you love</a></p>
+{% endif %}
+{% endblock %}

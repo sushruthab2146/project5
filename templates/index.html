@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}InspireBoard — Home{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div>
+    <h1>Find your next inspiration</h1>
+    <p>Discover creative ideas, save them to personal boards and shop unique products from independent sellers.</p>
+    <div class="hero-actions">
+      {% if current_user %}
+        <a class="btn" href="{{ url_for('upload') }}">Share an idea</a>
+        {% if current_user.role == 'seller' %}
+          <a class="btn ghost" href="{{ url_for('product_new') }}">Add a product</a>
+        {% endif %}
+      {% else %}
+        <a class="btn" href="{{ url_for('register') }}">Get started</a>
+        <a class="btn ghost" href="{{ url_for('login') }}">Log in</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>Browse by category</h2>
+  <span class="muted">{{ categories|length }} categories</span>
+</div>
+
+{% if categories %}
+  <div class="category-grid">
+    {% for category in categories %}
+      <a class="category-card" href="{{ url_for('search', q=category.category) }}">
+        <img src="{{ url_for('static', filename='uploads/' ~ category.image) }}" alt="{{ category.category }}" loading="lazy">
+        <span class="category-label">
+          {{ category.category }}
+          <small>{{ category.pin_count }} pin{{ '' if category.pin_count == 1 else 's' }}</small>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="section-head">
+  <h2>Ideas &amp; inspiration</h2>
+  <span class="muted">{{ pins|length }} pins</span>
+</div>
+
+{% if pins %}
+  <div class="masonry">
+    {% for pin in pins %}
+      <a class="pin-card" href="{{ url_for('pin_detail', pin_id=pin.id) }}">
+        <img src="{{ url_for('static', filename='uploads/' ~ pin.image) }}" alt="{{ pin.title }}" loading="lazy">
+        <div class="pin-body">
+          <strong>{{ pin.title }}</strong>
+          <span class="muted small">{{ pin.category }} · {{ pin.author }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">No ideas yet. Be the first to upload one!</p>
+{% endif %}
+
+<div class="section-head">
+  <h2>Shop creative products</h2>
+  <span class="muted">{{ products|length }} products</span>
+</div>
+
+{% if products %}
+  <div class="product-grid">
+    {% for product in products %}
+      <a class="product-card" href="{{ url_for('product_detail', product_id=product.id) }}">
+        <img src="{{ url_for('static', filename='uploads/' ~ product.image) }}" alt="{{ product.title }}" loading="lazy">
+        <div class="product-body">
+          <strong>{{ product.title }}</strong>
+          <span class="muted small">{{ product.category }}</span>
+          <div class="product-meta">
+            <span class="price">₹{{ '%.2f'|format(product.price) }}</span>
+            <span class="muted small">by {{ product.seller_name }}</span>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">No products listed yet. Sellers can add the first one!</p>
+{% endif %}
+
+{% endblock %}

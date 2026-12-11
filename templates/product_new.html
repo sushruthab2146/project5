@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}List a product — InspireBoard{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <h1>List a product</h1>
+    <p class="muted">Add a product with an image, description and price. Customers will be able to buy it from the shop.</p>
+
+    <form method="post" enctype="multipart/form-data">
+      <label>Product title
+        <input type="text" name="title" maxlength="120" value="{{ title or '' }}" required>
+      </label>
+      <label>Description
+        <textarea name="description" rows="4" placeholder="Describe the product, materials and details...">{{ description or '' }}</textarea>
+      </label>
+      <div class="form-row">
+        <label>Price (INR)
+          <input type="number" name="price" step="0.01" min="0.01" value="{{ price or '' }}" required>
+        </label>
+        <label>Stock
+          <input type="number" name="stock" min="0" value="{{ stock or '1' }}" required>
+        </label>
+      </div>
+      <label>Category
+        <input type="text" name="category" list="category-list" value="{{ category or '' }}" placeholder="e.g. Home, Art, Fashion">
+        <datalist id="category-list">
+          <option value="Travel">
+          <option value="Food">
+          <option value="Art">
+          <option value="Fashion">
+          <option value="Home">
+          <option value="Nature">
+        </datalist>
+      </label>
+      <label>Product image
+        <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp" required>
+        <span class="hint">PNG, JPG, JPEG, GIF or WEBP, up to 8 MB.</span>
+      </label>
+      <button class="btn full" type="submit">Publish product</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
